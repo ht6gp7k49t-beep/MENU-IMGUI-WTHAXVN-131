@@ -1,9 +1,8 @@
 // ============================================================================
 //  imguidraw.mm   -   UI ONLY  (LavenderUI skin)
 //
-//  Drop-in replacement for the old imguidraw.mm.  Same ImGuiDrawView class,
-//  same public methods (+showChange:, -load), so ImGuiLoad.m / PubgLoad.mm keep
-//  working untouched.
+//  ImGuiDrawView renderer with the same public methods (+showChange:, -load)
+//  used by the UI-only loader.
 //
 //  This file contains NO hooks, NO patches, NO offsets and NO game logic.
 //  The pages below only edit placeholder variables - rename the labels, and
@@ -21,6 +20,24 @@
 #include "LavenderUI.h"
 
 static bool MenDeal = true;          // menu visible? (+showChange: sets it)
+
+static NSString *CardAssetPath(NSString *name)
+{
+    NSString *filename = [name stringByAppendingPathExtension:@"jpg"];
+    NSArray<NSString *> *candidates = @[
+        [[NSBundle mainBundle] pathForResource:name ofType:@"jpg"] ?: @"",
+        [[NSBundle bundleForClass:[ImGuiDrawView class]] pathForResource:name ofType:@"jpg"] ?: @"",
+        [@"/Library/MobileSubstrate/DynamicLibraries/Assets" stringByAppendingPathComponent:filename],
+        [@"/Library/Application Support/fluck/Assets" stringByAppendingPathComponent:filename],
+        [@"/Library/MobileSubstrate/DynamicLibraries" stringByAppendingPathComponent:filename]
+    ];
+
+    NSFileManager *fm = [NSFileManager defaultManager];
+    for (NSString *path in candidates) {
+        if (path.length > 0 && [fm fileExistsAtPath:path]) return path;
+    }
+    return nil;
+}
 
 // ----------------------------------------------------------------------------
 //  PAGES  -  edit labels / add your own widgets here
@@ -178,6 +195,23 @@ static void LavenderPages(bool* open) {
     c.fontBoldLarge = fontLarge;
     c.version       = "VERSION 1.0";          // text in the pill, top right
     c.brand         = "YOUR MENU";            // caption under the picture
+    const char *cardNames[4] = {"card1", "card2", "card3", "card4"};
+    for (int i = 0; i < 4; ++i) {
+        NSString *path = CardAssetPath([NSString stringWithUTF8String:cardNames[i]]);
+        if (path) c.card[i] = LUI::LoadTextureFromFile(_device, path);
+    }
+    c.cardTitle[0] = "XMAS DEMON";
+    c.cardLine1[0] = "WEAPON SKIN";
+    c.cardLine2[0] = "HOLIDAY COLLECTION";
+    c.cardTitle[1] = "LEADERBOARD";
+    c.cardLine1[1] = "WEEKLY RANKING";
+    c.cardLine2[1] = "WHO IS RANK 1?";
+    c.cardTitle[2] = "VIP PACKAGE";
+    c.cardLine1[2] = "COMMUNITY ACCESS";
+    c.cardLine2[2] = "NOW AVAILABLE";
+    c.cardTitle[3] = "RANKING SYSTEM";
+    c.cardLine1[3] = "COMPETITIVE MODE";
+    c.cardLine2[3] = "READY FOR A CHALLENGE?";
     // pictures (optional) - see LUI::LoadTextureFromFile in LavenderUI.h, e.g.
     //   c.hero[1] = LUI::LoadTextureFromFile(_device, path);
 
