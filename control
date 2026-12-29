@@ -1,8 +1,0 @@
-Package: fluck
-Name: imguihacking
-Depends: mobilesubstrate
-Version: 1.0
-Architecture: iphoneos-arm
-Description: menu for nonjb
-Maintainer:  zexis
-Author: zexis
